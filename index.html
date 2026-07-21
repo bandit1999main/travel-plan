@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนการเดินทางและเส้นทางขับขี่อย่างละเอียด 10 วัน 9 คืน | Grand Filano Touring</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Leaflet.js Interactive Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Top Nav Header -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand">
+                <i class="fa-solid fa-motorcycle brand-icon"></i>
+                <div>
+                    <h1>Grand Filano Touring & Camping</h1>
+                    <p class="subtitle"><i class="fa-regular fa-calendar"></i> 24 กรกฎาคม – 2 สิงหาคม 2569 (10 วัน 9 คืน)</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline" id="themeToggleBtn" title="สลับธีม">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <button class="btn btn-primary" onclick="window.print()" title="พิมพ์แผนการเดินทาง">
+                    <i class="fa-solid fa-print"></i> พิมพ์ / PDF
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <!-- Hero Overview Banner -->
+        <section class="hero-card">
+            <div class="hero-content">
+                <span class="badge badge-accent"><i class="fa-solid fa-compass"></i> Master Itinerary</span>
+                <h2>ทริปทัวริ่ง-แคมปิ้ง 3 จังหวัด (ระยอง - นครราชสีมา - กำแพงเพชร)</h2>
+                <p>แผนเดินทาง 10 วัน 9 คืน ระยะทางขับขี่รวม ~650 กม. ด้วย Yamaha Grand Filano พร้อมเส้นทาง รถบัส และจุดแคมปิ้งครบถ้วน</p>
+                
+                <div class="quick-stats-grid">
+                    <div class="stat-box">
+                        <i class="fa-solid fa-gauge-high stat-icon"></i>
+                        <div>
+                            <span class="stat-label">ยานพาหนะ</span>
+                            <span class="stat-val">Yamaha Grand Filano</span>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <i class="fa-solid fa-gas-pump stat-icon"></i>
+                        <div>
+                            <span class="stat-label">ความเร็ว / ถังน้ำมัน</span>
+                            <span class="stat-val">70-80 กม./ชม. (4.4L)</span>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <i class="fa-solid fa-wallet stat-icon"></i>
+                        <div>
+                            <span class="stat-label">งบประมาณรวม</span>
+                            <span class="stat-val highlight">~7,087 บาท</span>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <i class="fa-solid fa-campground stat-icon"></i>
+                        <div>
+                            <span class="stat-label">ที่พักแคมปิ้ง</span>
+                            <span class="stat-val">อช.ทับลาน + อช.เขาใหญ่</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Route Overview & Interactive Real GIS Map -->
+        <section class="section-card" id="route-section">
+            <div class="section-header">
+                <div>
+                    <h2><i class="fa-solid fa-map-location-dot icon-primary"></i> 1. แผนที่ติดตามเส้นทางจริง (Real GIS/GPS Interactive Map)</h2>
+                    <p class="section-desc">แผนที่จริงเชื่อมต่อพิกัด GPS ขับขี่ 4 เฟสหลัก กดที่หมุดเพื่อดูข้อมูล หรือกดปุ่มติดตามตำแหน่ง GPS ปัจจุบันของคุณ</p>
+                </div>
+                <div>
+                    <button class="btn btn-outline" id="trackGpsBtn">
+                        <i class="fa-solid fa-location-crosshairs"></i> ติดตามตำแหน่ง GPS ของฉัน
+                    </button>
+                </div>
+            </div>
+
+            <div class="map-wrapper">
+                <div id="realGisMap" style="height: 420px; width: 100%; border-radius: 12px; z-index: 1;"></div>
+            </div>
+
+            <!-- Route Legend Cards -->
+            <div class="route-legend-grid">
+                <div class="legend-card orange">
+                    <div class="legend-header">
+                        <span class="dot orange"></span>
+                        <h4>เฟส 1: ขาไปทัวริ่ง ทล.331 → สาย 304</h4>
+                    </div>
+                    <p>ห้วยโป่ง → อช.ทับลาน (218 กม. | ~3.5-4 ชม.)</p>
+                    <div class="gas-alert-badge"><i class="fa-solid fa-gas-pump"></i> จุดเติมน้ำมัน: ปั๊ม Shell พนมสารคาม (กม.ที่ 110)</div>
+                    <a href="https://www.google.com/maps/dir/?api=1&origin=12.7275,101.1465&destination=อุทยานแห่งชาติทับลาน&travelmode=driving" target="_blank" class="btn btn-sm btn-map"><i class="fa-solid fa-diamond-turn-right"></i> เปิดนำทาง Turn-by-Turn</a>
+                </div>
+
+                <div class="legend-card green">
+                    <div class="legend-header">
+                        <span class="dot green"></span>
+                        <h4>เฟส 2: ลัดเลาะทางท่องเที่ยว นม.3052</h4>
+                    </div>
+                    <p>อช.ทับลาน → วังน้ำเขียว → บ้านป้า (78 กม. | ~1.5 ชม.)</p>
+                    <div class="gas-alert-badge"><i class="fa-solid fa-gas-pump"></i> จุดเติมน้ำมัน: ปั๊ม PTT วังน้ำเขียว</div>
+                    <a href="https://www.google.com/maps/dir/?api=1&origin=อุทยานแห่งชาติทับลาน&destination=14.5509490,101.4903806&travelmode=driving" target="_blank" class="btn btn-sm btn-map"><i class="fa-solid fa-diamond-turn-right"></i> เปิดนำทาง Turn-by-Turn</a>
+                </div>
+
+                <div class="legend-card blue">
+                    <div class="legend-header">
+                        <span class="dot blue"></span>
+                        <h4>เฟส 3: รถบัส หมอชิต ↔ กำแพงเพชร</h4>
+                    </div>
+                    <p>ปากช่อง → กทม. → กำแพงเพชร-คลองลาน (รถบัส + รถเช่า)</p>
+                    <a href="https://www.google.com/maps/dir/?api=1&origin=สถานีขนส่งหมอชิต2&destination=อุทยานแห่งชาติคลองลาน&travelmode=driving" target="_blank" class="btn btn-sm btn-map"><i class="fa-solid fa-diamond-turn-right"></i> เปิดนำทาง Turn-by-Turn</a>
+                </div>
+
+                <div class="legend-card red">
+                    <div class="legend-header">
+                        <span class="dot red"></span>
+                        <h4>เฟส 4: ขากลับ ด่านเนินหอม ทล.3077</h4>
+                    </div>
+                    <p>บ้านป้า → อช.เขาใหญ่ → ปราจีนบุรี → ห้วยโป่ง (190 กม.)</p>
+                    <div class="gas-alert-badge"><i class="fa-solid fa-gas-pump"></i> จุดเติมน้ำมัน: ปั๊มใหญ่อำเภอพนมสารคาม (ขากลับ)</div>
+                    <a href="https://www.google.com/maps/dir/?api=1&origin=14.5509490,101.4903806&destination=12.7275,101.1465&waypoints=อุทยานแห่งชาติเขาใหญ่&travelmode=driving" target="_blank" class="btn btn-sm btn-map"><i class="fa-solid fa-diamond-turn-right"></i> เปิดนำทาง Turn-by-Turn</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Itinerary Navigation & Timeline -->
+        <section class="section-card" id="timeline-section">
+            <div class="section-header">
+                <div>
+                    <h2><i class="fa-regular fa-clock icon-primary"></i> 2. แผนการเดินทางรายวัน (Daily Master Itinerary)</h2>
+                    <p class="section-desc">เลือกวันเดินทางเพื่อกรองรายละเอียดกิจกรรม เวลา และหมายเหตุ</p>
+                </div>
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="itinerarySearch" placeholder="ค้นหากิจกรรม, สถานที่, เวลา...">
+                </div>
+            </div>
+
+            <!-- Day Tabs Bar -->
+            <div class="day-tabs-scroll" id="dayTabsContainer">
+                <button class="day-tab active" data-day="all"><i class="fa-solid fa-list-ul"></i> ทั้งหมด (10 วัน)</button>
+                <button class="day-tab" data-day="1"><span class="tab-num">D1</span> 24 ก.ค.</button>
+                <button class="day-tab" data-day="2"><span class="tab-num">D2</span> 25 ก.ค.</button>
+                <button class="day-tab" data-day="3-4"><span class="tab-num">D3-4</span> 26-27 ก.ค.</button>
+                <button class="day-tab" data-day="5-6"><span class="tab-num">D5-6</span> 28-29 ก.ค.</button>
+                <button class="day-tab" data-day="7-8"><span class="tab-num">D7-8</span> 30-31 ก.ค.</button>
+                <button class="day-tab" data-day="9-10"><span class="tab-num">D9-10</span> 1-2 ส.ค.</button>
+            </div>
+
+            <!-- Timeline Content Container -->
+            <div class="timeline-wrapper" id="timelineContent">
+
+                <!-- DAY 1 -->
+                <div class="day-block" data-day-id="1">
+                    <div class="day-header-banner orange-accent">
+                        <div class="day-title-info">
+                            <span class="day-badge">DAY 1</span>
+                            <div>
+                                <h3>วันศุกร์ที่ 24 ก.ค. 2569 | ห้วยโป่ง → อช.ทับลาน (ทัวริ่งวันแรก)</h3>
+                                <p class="route-summary"><i class="fa-solid fa-motorcycle"></i> ระยะทาง 218 กม. (~3.5 - 4 ชม.) | ใช้เส้น ทล.331 → สาย 304 มุ่งหน้า อช.ทับลาน</p>
+                            </div>
+                        </div>
+                        <a href="https://maps.google.com/?q=อุทยานแห่งชาติทับลาน" target="_blank" class="btn btn-sm btn-light"><i class="fa-solid fa-diamond-turn-right"></i> Maps</a>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="itinerary-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-time">เวลา</th>
+                                    <th class="col-activity">กิจกรรม & กำหนดการ</th>
+                                    <th class="col-note">จุดสังเกต / หมายเหตุ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 02:30 - 03:00 น.</td>
+                                    <td>ตื่นเช้า มัดสัมภาระท้ายรถ เช็กลมยาง/ไฟส่องสว่าง สวมเสื้อกันลม</td>
+                                    <td><span class="tag tag-warning">เตรียมตัวล้อหมุน</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 03:00 น.</td>
+                                    <td>ออกเดินทางจากห้วยโป่ง ยิงยาวตามเส้น ทล.331 (ถนน 4 เลนขี่ง่าย)</td>
+                                    <td>คุมความเร็ว 70-80 กม./ชม.</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 05:00 น.</td>
+                                    <td>แวะปั๊ม Shell อ.พนมสารคาม / กบินทร์บุรี เติมน้ำมัน <strong>V-Power เต็มถัง</strong> (~120 B) พักคน 15 นาที</td>
+                                    <td><span class="tag tag-info">จุดพักครึ่งทาง</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 07:00 - 07:30 น.</td>
+                                    <td>เดินทางถึง <strong>ศูนย์บริการนักท่องเที่ยว อช.ทับลาน</strong></td>
+                                    <td>อากาศเช้าสดชื่น มีหมอกบางๆ</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 07:30 - 08:30 น.</td>
+                                    <td>ชำระค่าธรรมเนียมเข้าอุทยานฯ เช่าเต็นท์/ชุดเครื่องนอน เลือกทำเล และกางเต็นท์ทิ้งไว้</td>
+                                    <td>ค่าเข้า+ยานพาหนะ+เช่าอุปกรณ์ ~350 บาท</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 08:30 - 12:00 น.</td>
+                                    <td>ขี่ Grand Filano ตัวเบาไปถ่ายรูป <strong>อุโมงค์เชื่อมผืนป่า สาย 304</strong> และ อ่างเก็บน้ำทับลาน หาอาหารเช้าทาน</td>
+                                    <td>ทางขี่ชิลมาก สองข้างทางเขียวชุ่มฉ่ำ</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 12:00 น. เป็นต้นไป</td>
+                                    <td>กลับมานอนพักผ่อนที่เต็นท์ อ่านหนังสือ เสพธรรมชาติ ค่ำๆ อาบน้ำพักผ่อน</td>
+                                    <td><span class="tag tag-success"><i class="fa-solid fa-campground"></i> นอน อช.ทับลาน คืนที่ 1</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- DAY 2 -->
+                <div class="day-block" data-day-id="2">
+                    <div class="day-header-banner green-accent">
+                        <div class="day-title-info">
+                            <span class="day-badge">DAY 2</span>
+                            <div>
+                                <h3>วันเสาร์ที่ 25 ก.ค. 2569 | อช.ทับลาน → บ้านป้า (พิกัด 14.5509, 101.4903)</h3>
+                                <p class="route-summary"><i class="fa-solid fa-motorcycle"></i> ระยะทาง 78 กม. (~1.5 ชม.) | สาย 304 → เข้าถนนสายท่องเที่ยว นม.3052 ผ่านเขาแผงม้า</p>
+                            </div>
+                        </div>
+                        <a href="https://maps.google.com/?q=14.5509490,101.4903806" target="_blank" class="btn btn-sm btn-light"><i class="fa-solid fa-diamond-turn-right"></i> Maps</a>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="itinerary-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-time">เวลา</th>
+                                    <th class="col-activity">กิจกรรม & กำหนดการ</th>
+                                    <th class="col-note">จุดสังเกต / หมายเหตุ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 05:30 - 07:00 น.</td>
+                                    <td>ตื่นรับแสงเช้า ชงกาแฟดื่มหน้าเต็นท์ สูดไอหมอก</td>
+                                    <td>ช่วงเวลาฮีลใจประจำทริป</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 07:00 - 08:00 น.</td>
+                                    <td>เก็บของส่วนตัว คืนอุปกรณ์อุทยานฯ ให้เรียบร้อย</td>
+                                    <td>ตรวจสอบสัมภาระไม่ให้ตกค้าง</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 08:30 น.</td>
+                                    <td>ออกเดินทาง ขี่เสพวิวเส้น นม.3052 ถนนมีโค้งลาดชันสลับไปมา ขี่ชิลๆ 60 กม./ชม.</td>
+                                    <td>ผ่านวิวรีสอร์ตและทิวเขาตลอดทาง</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 10:00 - 10:30 น.</td>
+                                    <td>เดินทางถึงบ้านป้า จอดมอเตอร์ไซค์ฝากไว้อย่างปลอดภัย</td>
+                                    <td>เตรียมเปลี่ยนโหมดไปเที่ยวกับครอบครัว</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 11:00 น. เป็นต้นไป</td>
+                                    <td>ร่วมรับประทานอาหารกลางวัน และเที่ยวตามแผนของลูกพี่ลูกน้อง</td>
+                                    <td><span class="tag tag-primary"><i class="fa-solid fa-house"></i> นอนบ้านป้า คืนที่ 2</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- DAY 3-4 -->
+                <div class="day-block" data-day-id="3-4">
+                    <div class="day-header-banner purple-accent">
+                        <div class="day-title-info">
+                            <span class="day-badge">DAY 3 - 4</span>
+                            <div>
+                                <h3>วันอาทิตย์ที่ 26 - วันจันทร์ที่ 27 ก.ค. 2569 | เที่ยวบ้านป้า → นั่งรถบัสเข้า กทม.</h3>
+                                <p class="route-summary"><i class="fa-solid fa-bus"></i> ปากช่อง → หมอชิต 2 → เช็กอิน ORA Hostel Chatuchak</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="itinerary-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-time">วัน/เวลา</th>
+                                    <th class="col-activity">กิจกรรม & กำหนดการ</th>
+                                    <th class="col-note">หมายเหตุ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-calendar"></i> 26 ก.ค. (ทั้งวัน)</td>
+                                    <td>พักผ่อน และเดินทางท่องเที่ยวในพื้นที่อำเภอปากช่อง/วังน้ำเขียว กับลูกพี่ลูกน้อง</td>
+                                    <td>ใชั้งบกลางลูกพี่ลูกน้อง / <span class="tag tag-primary">นอนบ้านป้า คืนที่ 3</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-calendar"></i> 27 ก.ค. (กลางวัน)</td>
+                                    <td>เที่ยวกับลูกพี่ลูกน้องช่วงเช้า-บ่าย / เตรียมกระเป๋าเสื้อผ้าใบเล็กสำหรับทริปกำแพงเพชร</td>
+                                    <td>จอดมอเตอร์ไซค์ทิ้งไว้บ้านป้า</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 27 ก.ค. (17:00 น.)</td>
+                                    <td>เดินทางไป บขส.ปากช่อง ขึ้นรถบัสประจำทางมุ่งหน้า กรุงเทพฯ (หมอชิต 2)</td>
+                                    <td>ค่ารถบัส ~200 บาท</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 27 ก.ค. (20:30 น.)</td>
+                                    <td>ถึง กทม. นั่งวิน/แท็กซี่ เข้าเช็กอินพักที่ <strong>ORA Hostel Chatuchak</strong></td>
+                                    <td><span class="tag tag-info">Agoda Platinum 350 B (นอน กทม. คืนที่ 4)</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- DAY 5-6 -->
+                <div class="day-block" data-day-id="5-6">
+                    <div class="day-header-banner blue-accent">
+                        <div class="day-title-info">
+                            <span class="day-badge">DAY 5 - 6</span>
+                            <div>
+                                <h3>วันอังคารที่ 28 - วันพุธที่ 29 ก.ค. 2569 | ลุยกำแพงเพชร-คลองลาน (พัก รร.กำแพงเพชร + กทม.)</h3>
+                                <p class="route-summary"><i class="fa-solid fa-car"></i> หมอชิต 2 ↔ บขส.กำแพงเพชร → ขับรถเช่าลุยน้ำตกคลองลาน</p>
+                            </div>
+                        </div>
+                        <a href="https://maps.google.com/?q=อุทยานแห่งชาติคลองลาน" target="_blank" class="btn btn-sm btn-light"><i class="fa-solid fa-diamond-turn-right"></i> Maps</a>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="itinerary-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-time">วัน/เวลา</th>
+                                    <th class="col-activity">กิจกรรม & กำหนดการ</th>
+                                    <th class="col-note">หมายเหตุ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 28 ก.ค. (06:30 น.)</td>
+                                    <td>เช็กเอาต์ ออกจาก ORA Hostel เดินทางไปสถานีขนส่งหมอชิต 2 นัดพบเพื่อน</td>
+                                    <td>วันเฉลิมพระชนมพรรษาฯ (วันหยุด)</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 28 ก.ค. (07:30 น.)</td>
+                                    <td>ขึ้นรถบัสออกจาก กทม. มุ่งหน้า จ.กำแพงเพชร (ตั๋วไป-กลับ 800 บาท)</td>
+                                    <td>ใช้เวลาเดินทางประมาณ 5 ชม.</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 28 ก.ค. (12:30 น.)</td>
+                                    <td>ถึง บขส.กำแพงเพชร รับรถเช่า (หาร 3 คน) ทานอาหารกลางวัน</td>
+                                    <td>ค่าเช่ารถ+น้ำมัน หาร 3 (~350 B/คน)</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 28 ก.ค. (14:00 - 17:00)</td>
+                                    <td>ขับรถไป <strong>อุทยานแห่งชาติคลองลาน</strong> ชมความอลังการของน้ำตกคลองลาน ละอองน้ำเย็นฉ่ำ</td>
+                                    <td>ขับรถประมาณ 1 ชม. จากเมือง</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-moon"></i> 28 ก.ค. (ค่ำ)</td>
+                                    <td>กลับเข้าตัวเมืองกำแพงเพชร เช็กอินโรงแรม (ราคา 800 บาท หาร 3 เหลือคนละ ~267 บาท)</td>
+                                    <td><span class="tag tag-success"><i class="fa-solid fa-hotel"></i> นอนกำแพงเพชร คืนที่ 5</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-sun"></i> 29 ก.ค. (เช้า-บ่าย)</td>
+                                    <td>ตื่นเช้า ทานต้มเลือดหมูเมืองกำแพง เที่ยวเก็บตกริมแม่น้ำปิง/อุทยานประวัติศาสตร์กำแพงเพชร</td>
+                                    <td>เที่ยวชิลๆ กับเพื่อน</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 29 ก.ค. (16:00 น.)</td>
+                                    <td>นำรถไปคืนที่จุดเช่ารถ เดินทางไป บขส.กำแพงเพชร ขึ้นรถบัสกลับ กทม.</td>
+                                    <td>รอบเย็น</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 29 ก.ค. (21:30 น.)</td>
+                                    <td>เดินทางถึง กทม. นั่งรถเข้าเช็กอินพักที่ <strong>ORA Hostel Chatuchak</strong> อีก 1 คืน</td>
+                                    <td><span class="tag tag-info">Agoda Platinum 350 B (นอน กทม. คืนที่ 6)</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- DAY 7-8 -->
+                <div class="day-block" data-day-id="7-8">
+                    <div class="day-header-banner purple-accent">
+                        <div class="day-title-info">
+                            <span class="day-badge">DAY 7 - 8</span>
+                            <div>
+                                <h3>วันพฤหัสบดีที่ 30 - วันศุกร์ที่ 31 ก.ค. 2569 | กลับบ้านป้า พักผ่อนสังสรรค์</h3>
+                                <p class="route-summary"><i class="fa-solid fa-bus"></i> หมอชิต 2 → บขส.ปากช่อง → พักผ่อนบ้านป้า</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="itinerary-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-time">วัน/เวลา</th>
+                                    <th class="col-activity">กิจกรรม & กำหนดการ</th>
+                                    <th class="col-note">หมายเหตุ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 30 ก.ค. (08:00 น.)</td>
+                                    <td>ตื่นเช้า ชิลๆ นั่งรถบัสจาก หมอชิต 2 กลับไป บขส.ปากช่อง (ตั๋ว 200 บาท)</td>
+                                    <td>นั่งรถประมาณ 2.5 ชม.</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 30 ก.ค. (11:00 น.)</td>
+                                    <td>ถึงปากช่อง นั่งรถกลับบ้านป้า เอารถมอเตอร์ไซค์ Grand Filano ออกมาวอร์มเครื่อง</td>
+                                    <td>พร้อมเที่ยวต่อ</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-calendar"></i> 30 ก.ค. - 31 ก.ค.</td>
+                                    <td>พักผ่อน ทานอาหาร สังสรรค์ยาวๆ กับครอบครัวและลูกพี่ลูกน้องตามแผน</td>
+                                    <td><span class="tag tag-primary">ใชั้งบกลาง / นอนบ้านป้า คืนที่ 7 และ 8</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- DAY 9-10 -->
+                <div class="day-block" data-day-id="9-10">
+                    <div class="day-header-banner red-accent">
+                        <div class="day-title-info">
+                            <span class="day-badge">DAY 9 - 10</span>
+                            <div>
+                                <h3>วันเสาร์ที่ 1 - วันอาทิตย์ที่ 2 ส.ค. 2569 | นอนเขาใหญ่ → ขี่กลับห้วยโป่ง (ปิดทริป)</h3>
+                                <p class="route-summary"><i class="fa-solid fa-motorcycle"></i> บ้านป้า → อช.เขาใหญ่ (ลานลำตะคอง) → ด่านเนินหอม → ทล.331 → ห้วยโป่ง (190 กม.)</p>
+                            </div>
+                        </div>
+                        <a href="https://maps.google.com/?q=อุทยานแห่งชาติเขาใหญ่" target="_blank" class="btn btn-sm btn-light"><i class="fa-solid fa-diamond-turn-right"></i> Maps</a>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="itinerary-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-time">เวลา</th>
+                                    <th class="col-activity">กิจกรรม & กำหนดการ</th>
+                                    <th class="col-note">จุดสังเกต / หมายเหตุ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 1 ส.ค. (14:00 น.)</td>
+                                    <td>ขี่ Grand Filano ออกจากบ้านป้า มุ่งหน้าขึ้น <strong>อุทยานแห่งชาติเขาใหญ่</strong> (ฝั่งธนะรัชต์)</td>
+                                    <td>ระยะทาง ~45 กม. ขี่ประมาณ 50 นาที</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 1 ส.ค. (15:30 น.)</td>
+                                    <td>ติดต่อศูนย์บริการนักท่องเที่ยว เช่าเต็นท์/ชุดเครื่องนอน กางเต็นท์ที่ <strong>ลานลำตะคอง</strong> หรือ <strong>ผากล้วยไม้</strong></td>
+                                    <td>ค่าเข้า+ยานพาหนะ+เช่าอุปกรณ์ ~350 บาท</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-moon"></i> 1 ส.ค. (ค่ำ)</td>
+                                    <td>สัมผัสอากาศเย็นสบายบนยอดเขาใหญ่ ดื่มกาแฟ นั่งคุย สัมผัสบรรยากาศแคมปิ้งส่งท้ายทริป</td>
+                                    <td><span class="tag tag-danger"><i class="fa-solid fa-campground"></i> นอน อช.เขาใหญ่ คืนที่ 9</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 2 ส.ค. (06:00 น.)</td>
+                                    <td>ตื่นรับสายหมอกเช้า ต้มน้ำชงกาแฟ เก็บของส่วนตัว คืนอุปกรณ์อุทยานฯ</td>
+                                    <td>เตรียมตัวเดินทางกลับ</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 2 ส.ค. (07:00 น.)</td>
+                                    <td><strong>ล้อหมุนลงจากเขาใหญ่ (ทล.3077)</strong> แสงแดดอ่อนๆ ส่องผ่านอุโมงค์ต้นไม้ คุมความเร็ว 40-50 กม./ชม.</td>
+                                    <td>วิวสวย ถนนปลอดภัย ไม่มืด</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 2 ส.ค. (08:00 น.)</td>
+                                    <td>ผ่านด่านเนินหอม เข้าสู่วงเวียนนเรศวร เข้า ทล.33 → วิ่งเข้า ทล.331 ยิงยาว</td>
+                                    <td>ทางตรงยาว ขี่ชิลๆ 70-80 กม./ชม.</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-regular fa-clock"></i> 2 ส.ค. (09:15 น.)</td>
+                                    <td>แวะปั๊มใหญ่แถวพนมสารคาม/แปลงยาว เติมน้ำมันโซฮอล์ 95 เต็มถัง (~120 B) ทานอาหารเช้า พักผ่อน 30 นาที</td>
+                                    <td>จุดแวะพักครึ่งทางขากลับ</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-cell"><i class="fa-solid fa-flag-checkered"></i> 2 ส.ค. (10:30 น.)</td>
+                                    <td><strong>เดินทางถึง ห้วยโป่ง (ระยอง) โดยสวัสดิภาพ!</strong> อาบน้ำ พักผ่อนยาวๆ เตรียมลุยงานวันจันทร์</td>
+                                    <td><span class="tag tag-success">ปิดทริป 10 วัน 9 คืน อย่างสมบูรณ์แบบ</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Budget & Expense Summary -->
+        <section class="section-card" id="budget-section">
+            <div class="section-header">
+                <div>
+                    <h2><i class="fa-solid fa-calculator icon-primary"></i> 3. สรุปบัญชีประมาณการค่าใช้จ่ายสุทธิ (Financial Summary)</h2>
+                    <p class="section-desc">คำนวณงบประมาณรวมแบบละเอียดแยกตามหมวดหมู่</p>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="budget-table">
+                    <thead>
+                        <tr>
+                            <th>หมวดหมู่</th>
+                            <th>รายละเอียดคำนวณสุทธิ</th>
+                            <th class="text-right">จำนวนเงิน (บาท)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><i class="fa-solid fa-gas-pump icon-sub"></i> <strong>1. ค่าน้ำมัน Grand Filano</strong></td>
+                            <td>ขาไปเติม V-Power (270 บ.) + ขากลับ/เที่ยวโซฮอล์ 95 (250 บ.) [รวม ~650 กม.]</td>
+                            <td class="text-right num">520</td>
+                        </tr>
+                        <tr>
+                            <td><i class="fa-solid fa-bus icon-sub"></i> <strong>2. ค่ารถบัส กำแพงเพชร</strong></td>
+                            <td>ตั๋วรถบัสสายเหนือ ไป-กลับ (กทม. ↔ กำแพงเพชร)</td>
+                            <td class="text-right num">800</td>
+                        </tr>
+                        <tr>
+                            <td><i class="fa-solid fa-bus icon-sub"></i> <strong>3. ค่ารถบัส ปากช่อง</strong></td>
+                            <td>ตั๋วรถบัสไป-กลับ (กทม. ↔ ปากช่อง) จำนวน 2 รอบ (รอบละ 200 บ.)</td>
+                            <td class="text-right num">400</td>
+                        </tr>
+                        <tr>
+                            <td><i class="fa-solid fa-bed icon-sub"></i> <strong>4. ค่าที่พัก กทม.</strong></td>
+                            <td>ORA Hostel Chatuchak จำนวน 2 คืน (สิทธิ์ Agoda Platinum 350 บ./คืน)</td>
+                            <td class="text-right num">700</td>
+                        </tr>
+                        <tr>
+                            <td><i class="fa-solid fa-hotel icon-sub"></i> <strong>5. ค่าที่พัก กำแพงเพชร</strong></td>
+                            <td>โรงแรมในเมืองกำแพงเพชร 1 คืน (ราคาห้อง 800 บาท หาร 3 คน)</td>
+                            <td class="text-right num">267</td>
+                        </tr>
+                        <tr>
+                            <td><i class="fa-solid fa-campground icon-sub"></i> <strong>6. ค่าแคมปิ้งอุทยานฯ</strong></td>
+                            <td>ค่าเข้า + ค่ารถ + ค่าเช่าเต็นท์/เครื่องนอน (อช.ทับลาน 350 บ. + อช.เขาใหญ่ 350 บ.)</td>
+                            <td class="text-right num">700</td>
+                        </tr>
+                        <tr>
+                            <td><i class="fa-solid fa-car icon-sub"></i> <strong>7. ค่าเช่ารถกำแพงเพชร</strong></td>
+                            <td>ค่าเช่ารถเก๋ง + ค่าน้ำมันหาร 3 คนกับเพื่อน (28 - 29 ก.ค.)</td>
+                            <td class="text-right num">350</td>
+                        </tr>
+                        <tr>
+                            <td><i class="fa-solid fa-utensils icon-sub"></i> <strong>8. ค่ากิน/เที่ยว ส่วนตัว</strong></td>
+                            <td>เฉพาะวันเดินทางคนเดียว & ทริปคลองลานกับเพื่อน (เฉลี่ยวันละ 200–250 บ.)</td>
+                            <td class="text-right num">1,350</td>
+                        </tr>
+                        <tr>
+                            <td><i class="fa-solid fa-users icon-sub"></i> <strong>9. ค่ากิน/เที่ยว งบกลาง</strong></td>
+                            <td>งบสำหรับสังสรรค์ กิน ดื่ม และเที่ยวกับครอบครัว/ลูกพี่ลูกน้อง (25-27 ก.ค., 30 ก.ค.-1 ส.ค.)</td>
+                            <td class="text-right num">2,000</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td colspan="2"><strong>รวมงบประมาณทั้งสิ้นตลอดทริป 10 วัน 9 คืน ( Grand Total )</strong></td>
+                            <td class="text-right num total-amount">7,087 บาท</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Preparation Checklist -->
+        <section class="section-card" id="checklist-section">
+            <div class="section-header">
+                <div>
+                    <h2><i class="fa-solid fa-clipboard-check icon-primary"></i> 4. Checklist รายการจัดเตรียมก่อนเดินทาง</h2>
+                    <p class="section-desc">ทำเครื่องหมายถูกเพื่อบันทึกสถานะการเตรียมตัว (ระบบจะบันทึกให้อัตโนมัติ)</p>
+                </div>
+                <div class="progress-bar-container">
+                    <span id="checklistProgressText">0% เสร็จสิ้น</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="checklist-grid">
+                <div class="checklist-card">
+                    <h4><i class="fa-solid fa-id-card"></i> เอกสาร & แอปพลิเคชัน</h4>
+                    <ul class="checklist-items">
+                        <li><label><input type="checkbox" class="chk-item" data-id="doc-1"> บัตรประชาชน & ใบขับขี่รถจักรยานยนต์</label></li>
+                        <li><label><input type="checkbox" class="chk-item" data-id="doc-2"> แอป QueQ (สำหรับจองเข้าอุทยานแห่งชาติ)</label></li>
+                        <li><label><input type="checkbox" class="chk-item" data-id="doc-3"> แอป Agoda (บุ๊กกิ้ง ORA Hostel Chatuchak)</label></li>
+                        <li><label><input type="checkbox" class="chk-item" data-id="doc-4"> บันทึกเบอร์โทรฉุกเฉิน / กู้ภัยทางหลวง</label></li>
+                    </ul>
+                </div>
+
+                <div class="checklist-card">
+                    <h4><i class="fa-solid fa-wrench"></i> อุปกรณ์ประจำรถ Grand Filano</h4>
+                    <ul class="checklist-items">
+                        <li><label><input type="checkbox" class="chk-item" data-id="bike-1"> เสื้อกันฝนอย่างดี (กันน้ำ 100%)</label></li>
+                        <li><label><input type="checkbox" class="chk-item" data-id="bike-2"> ถุงกันน้ำ / สายรัดมัดสัมภาระท้ายรถ</label></li>
+                        <li><label><input type="checkbox" class="chk-item" data-id="bike-3"> ชิลด์หมวกกันน็อกแบบใส (สำหรับขี่ลุยฝน/หมอก)</label></li>
+                        <li><label><input type="checkbox" class="chk-item" data-id="bike-4"> ชุดสเปรย์ปะยางฉุกเฉิน & สูบลมพกพา</label></li>
+                        <li><label><input type="checkbox" class="chk-item" data-id="bike-5"> เช็กลมยาง ไฟส่องสว่าง น้ำมันเครื่องก่อนล้อหมุน</label></li>
+                    </ul>
+                </div>
+
+                <div class="checklist-card">
+                    <h4><i class="fa-solid fa-money-bill-wave"></i> การเงิน & ของส่วนตัว</h4>
+                    <ul class="checklist-items">
+                        <li><label><input type="checkbox" class="chk-item" data-id="gear-1"> เงินสดแบงก์ย่อย ~1,500 บาท (ใช้จุดอับสัญญาณเน็ต)</label></li>
+                        <li><label><input type="checkbox" class="chk-item" data-id="gear-2"> กระเป๋าเป้ใบเล็กแยก (สำหรับนั่งรถบัสไปกำแพงเพชร)</label></li>
+                        <li><label><input type="checkbox" class="chk-item" data-id="gear-3"> ยาประจำตัว & ชุดปฐมพยาบาลเบื้องต้น</label></li>
+                        <li><label><input type="checkbox" class="chk-item" data-id="gear-4"> Powerbank & สายชาร์จอุปกรณ์ไอที</label></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <p>© 2026 Grand Filano 10D9N Master Travel Itinerary | ออกแบบเพื่อการเดินทางที่สมบูรณ์แบบ</p>
+    </footer>
+
+    <!-- Leaflet.js Interactive Map Script -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="app.js"></script>
+</body>
+</html>
